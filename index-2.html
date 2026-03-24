@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ИТД — И Так Далее</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Unbounded:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #181818;
+    --border: #2a2a2a;
+    --border-bright: #3d3d3d;
+    --text: #e8e8e8;
+    --text-muted: #666;
+    --text-dim: #444;
+    --accent: #ff3c00;
+    --accent2: #00ff88;
+    --accent3: #ffe600;
+    --white: #ffffff;
+    --font-display: 'Unbounded', sans-serif;
+    --font-mono: 'Courier Prime', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  ::selection { background: var(--accent); color: var(--white); }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ======================== SCROLLBAR ======================== */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); }
+
+  /* ======================== AUTH SCREEN ======================== */
+  #auth-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+    position: relative;
+  }
+
+  .auth-bg-text {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-display);
+    font-size: clamp(120px, 25vw, 320px);
+    font-weight: 900;
+    color: #ffffff04;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    letter-spacing: -0.05em;
+  }
+
+  .auth-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    width: 100%;
+    max-width: 440px;
+    position: relative;
+    animation: slideUp 0.4s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .auth-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent3), var(--accent2));
+  }
+
+  .auth-logo {
+    padding: 32px 32px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .auth-logo h1 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    color: var(--white);
+  }
+
+  .auth-logo h1 span { color: var(--accent); }
+
+  .auth-logo p {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .auth-tab {
+    padding: 14px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    transition: all 0.2s;
+    border-bottom: 2px solid transparent;
+  }
+
+  .auth-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    background: rgba(255,60,0,0.04);
+  }
+
+  .auth-tab:hover:not(.active) { color: var(--text); }
+
+  .auth-form { padding: 28px 32px 32px; }
+
+  .form-group { margin-bottom: 18px; }
+
+  .form-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .form-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-input:focus { border-color: var(--accent); }
+  .form-input::placeholder { color: var(--text-dim); }
+
+  /* Emoji picker */
+  .emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+    max-height: 160px;
+    overflow-y: auto;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 10px;
+  }
+
+  .emoji-opt {
+    font-size: 22px;
+    width: 100%;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 4px;
+    border: 2px solid transparent;
+    transition: all 0.15s;
+    background: none;
+  }
+
+  .emoji-opt:hover { background: var(--surface2); transform: scale(1.2); }
+  .emoji-opt.selected { border-color: var(--accent); background: rgba(255,60,0,0.1); }
+
+  .selected-emoji-display {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .selected-emoji-display .big-emoji { font-size: 28px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--white);
+    padding: 14px 24px;
+    font-size: 13px;
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .btn-primary:hover { background: #ff5522; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .auth-error {
+    background: rgba(255,60,0,0.1);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 10px 14px;
+    font-size: 12px;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  /* ======================== MAIN APP ======================== */
+  #app-screen { display: none; min-height: 100vh; }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 60px;
+  }
+
+  .header-logo {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--white);
+  }
+
+  .header-logo span { color: var(--accent); }
+
+  .header-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .header-avatar {
+    font-size: 24px;
+    line-height: 1;
+  }
+
+  .header-username {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .btn-logout {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 7px 14px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+
+  .btn-logout:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Layout */
+  .app-layout {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 24px 16px 80px;
+  }
+
+  /* Post creator */
+  .post-creator {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+    position: relative;
+  }
+
+  .post-creator::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent3));
+  }
+
+  .creator-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .creator-avatar { font-size: 28px; line-height: 1; }
+
+  .creator-username {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .creator-clan {
+    font-size: 11px;
+    color: var(--accent2);
+    letter-spacing: 0.05em;
+  }
+
+  textarea.post-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    line-height: 1.6;
+    padding: 18px 20px;
+    resize: none;
+    outline: none;
+    min-height: 100px;
+  }
+
+  textarea.post-input::placeholder { color: var(--text-dim); }
+
+  /* Graffiti preview in creator */
+  .graffiti-preview-wrap {
+    padding: 0 20px 14px;
+    display: none;
+  }
+
+  .graffiti-preview-wrap img {
+    max-width: 100%;
+    border: 1px solid var(--border);
+    display: block;
+  }
+
+  .graffiti-clear {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    padding: 6px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .creator-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .btn-graffiti {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 8px 16px;
+    font-size: 12px;
+  }
+
+  .btn-graffiti:hover { border-color: var(--accent3); color: var(--accent3); }
+
+  .btn-publish {
+    background: var(--text);
+    color: var(--bg);
+    padding: 8px 20px;
+    font-size: 12px;
+    margin-left: auto;
+  }
+
+  .btn-publish:hover { background: var(--accent); color: var(--white); }
+
+  /* ======================== FEED ======================== */
+  .feed-label {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .feed-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .post-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+    animation: fadeIn 0.3s ease;
+    transition: border-color 0.2s;
+  }
+
+  .post-card:hover { border-color: var(--border-bright); }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .post-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px 12px;
+  }
+
+  .post-avatar { font-size: 26px; line-height: 1; flex-shrink: 0; }
+
+  .post-meta { flex: 1; min-width: 0; }
+
+  .post-author {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--white);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .post-time {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .post-clan-badge {
+    font-size: 10px;
+    background: rgba(0,255,136,0.08);
+    border: 1px solid rgba(0,255,136,0.2);
+    color: var(--accent2);
+    padding: 2px 8px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .post-body { padding: 4px 20px 16px; }
+
+  .post-text {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .post-graffiti {
+    margin-top: 14px;
+    border: 1px solid var(--border);
+    display: block;
+    max-width: 100%;
+    background: #fff;
+  }
+
+  .post-footer {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn-like {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 14px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+  }
+
+  .btn-like:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-like.liked {
+    background: rgba(255,60,0,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-like .like-icon { font-size: 14px; }
+
+  .btn-comment-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 14px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+  }
+
+  .btn-comment-toggle:hover { border-color: var(--accent3); color: var(--accent3); }
+
+  /* Comments */
+  .comments-section {
+    border-top: 1px solid var(--border);
+    background: var(--surface2);
+    display: none;
+  }
+
+  .comments-section.open { display: block; }
+
+  .comment-item {
+    display: flex;
+    gap: 10px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    animation: fadeIn 0.2s ease;
+  }
+
+  .comment-avatar { font-size: 18px; flex-shrink: 0; }
+
+  .comment-content { flex: 1; min-width: 0; }
+
+  .comment-author {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent2);
+  }
+
+  .comment-text {
+    font-size: 13px;
+    color: var(--text);
+    margin-top: 3px;
+    line-height: 1.5;
+    word-break: break-word;
+  }
+
+  .comment-time {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 3px;
+  }
+
+  .comment-input-row {
+    display: flex;
+    gap: 8px;
+    padding: 12px 20px;
+    align-items: flex-start;
+  }
+
+  .comment-avatar-small { font-size: 18px; flex-shrink: 0; padding-top: 8px; }
+
+  .comment-input-wrap { flex: 1; }
+
+  textarea.comment-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 9px 13px;
+    outline: none;
+    resize: none;
+    min-height: 40px;
+    transition: border-color 0.2s;
+    line-height: 1.4;
+  }
+
+  textarea.comment-input:focus { border-color: var(--accent); }
+  textarea.comment-input::placeholder { color: var(--text-dim); }
+
+  .btn-send-comment {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 8px 14px;
+    font-size: 11px;
+    margin-top: 6px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: all 0.15s;
+  }
+
+  .btn-send-comment:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  .empty-feed {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--text-dim);
+  }
+
+  .empty-feed .big { font-size: 64px; display: block; margin-bottom: 16px; }
+  .empty-feed p { font-size: 14px; line-height: 1.6; }
+
+  /* ======================== CANVAS MODAL ======================== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    display: none;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .canvas-modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    width: 100%;
+    max-width: 580px;
+    position: relative;
+    animation: slideUp 0.3s ease;
+  }
+
+  .canvas-modal::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent3), var(--accent));
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--white);
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+    padding: 4px;
+    transition: color 0.15s;
+  }
+
+  .modal-close:hover { color: var(--accent); }
+
+  .canvas-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .tool-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-right: 4px;
+  }
+
+  .color-swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  .color-swatch:hover { transform: scale(1.2); }
+  .color-swatch.active { border-color: var(--white); transform: scale(1.15); }
+
+  .brush-size-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 8px;
+  }
+
+  input[type="range"].brush-range {
+    -webkit-appearance: none;
+    width: 80px;
+    height: 4px;
+    background: var(--border);
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"].brush-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .btn-canvas-clear {
+    margin-left: auto;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 12px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: all 0.15s;
+  }
+
+  .btn-canvas-clear:hover { border-color: var(--accent); color: var(--accent); }
+
+  .canvas-wrap {
+    background: #ffffff;
+    overflow: hidden;
+    cursor: crosshair;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  #drawing-canvas {
+    display: block;
+    touch-action: none;
+    width: 100%;
+  }
+
+  .canvas-hint {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #ccc;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    pointer-events: none;
+    text-align: center;
+    transition: opacity 0.3s;
+  }
+
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn-secondary {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 10px 20px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+
+  .btn-secondary:hover { border-color: var(--text-muted); color: var(--text); }
+
+  .btn-attach {
+    background: var(--accent3);
+    color: var(--bg);
+    padding: 10px 20px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+
+  .btn-attach:hover { background: #ffd000; }
+
+  /* ======================== TOAST ======================== */
+  #toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9998;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .toast {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent2);
+    padding: 12px 18px;
+    font-size: 13px;
+    color: var(--text);
+    animation: toastIn 0.3s ease;
+    max-width: 280px;
+  }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* ======================== CLAN SECTION ======================== */
+  .sidebar-clans {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+    padding: 16px 20px;
+  }
+
+  .sidebar-clans h3 {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .clan-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .clan-row:last-child { border-bottom: none; }
+
+  .clan-emoji { font-size: 20px; }
+  .clan-members { font-size: 12px; color: var(--text-muted); }
+  .clan-count { margin-left: auto; font-size: 11px; color: var(--accent2); font-weight: 700; }
+
+  /* char counter */
+  .char-counter {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-align: right;
+    padding: 0 20px 8px;
+  }
+
+  .char-counter.warn { color: var(--accent3); }
+  .char-counter.over { color: var(--accent); }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    header { padding: 0 16px; }
+    .header-username { display: none; }
+    .auth-form { padding: 20px; }
+    .auth-logo { padding: 20px; }
+    .emoji-grid { grid-template-columns: repeat(6, 1fr); }
+    .canvas-toolbar { gap: 6px; }
+    input[type="range"].brush-range { width: 60px; }
+    #toast-container { bottom: 16px; right: 16px; left: 16px; }
+    .toast { max-width: 100%; }
+  }
+
+  /* Decorative line accents */
+  .accent-line {
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent) 0%, transparent 60%);
+    margin: 20px 0;
+    opacity: 0.4;
+  }
+
+  /* Glitch animation on logo hover */
+  .header-logo:hover { animation: glitch 0.3s steps(2) forwards; }
+  @keyframes glitch {
+    0% { text-shadow: none; }
+    25% { text-shadow: -2px 0 var(--accent2), 2px 0 var(--accent); }
+    50% { text-shadow: 2px 0 var(--accent3); }
+    75% { text-shadow: -1px 0 var(--accent); }
+    100% { text-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ======================== AUTH SCREEN ======================== -->
+<div id="auth-screen">
+  <div class="auth-bg-text">ИТД</div>
+  <div class="auth-box">
+    <div class="auth-logo">
+      <h1>И<span>Т</span>Д</h1>
+      <p>И Так Далее — Глобальная Лента</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Вход</button>
+      <button class="auth-tab" onclick="switchTab('register')">Регистрация</button>
+    </div>
+    <div class="auth-form">
+      <div class="auth-error" id="auth-error"></div>
+
+      <!-- Login -->
+      <div id="login-form">
+        <div class="form-group">
+          <label class="form-label">Имя пользователя</label>
+          <input class="form-input" id="login-username" type="text" placeholder="Введи ник..." autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Пароль</label>
+          <input class="form-input" id="login-password" type="password" placeholder="••••••••">
+        </div>
+        <button class="btn btn-primary" onclick="handleLogin()">Войти →</button>
+      </div>
+
+      <!-- Register -->
+      <div id="register-form" style="display:none;">
+        <div class="form-group">
+          <label class="form-label">Имя пользователя</label>
+          <input class="form-input" id="reg-username" type="text" placeholder="Придумай ник..." autocomplete="off" maxlength="20">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Пароль</label>
+          <input class="form-input" id="reg-password" type="password" placeholder="Минимум 4 символа">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Выбери свой эмодзи (Аватар / Клан)</label>
+          <div class="emoji-grid" id="emoji-grid"></div>
+          <div class="selected-emoji-display" id="emoji-selected-display" style="display:none;">
+            <span class="big-emoji" id="selected-emoji-big"></span>
+            <span>Выбран аватар клана</span>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="handleRegister()">Зарегистрироваться →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== MAIN APP ======================== -->
+<div id="app-screen">
+  <header>
+    <div class="header-logo">И<span>Т</span>Д</div>
+    <div class="header-user">
+      <span class="header-avatar" id="header-avatar"></span>
+      <span class="header-username" id="header-username"></span>
+      <button class="btn btn-logout" onclick="handleLogout()">Выйти</button>
+    </div>
+  </header>
+
+  <div class="app-layout">
+
+    <!-- Clans overview -->
+    <div class="sidebar-clans" id="clans-block" style="display:none;">
+      <h3>⚡ Активные Кланы</h3>
+      <div id="clans-list"></div>
+    </div>
+
+    <!-- Post creator -->
+    <div class="post-creator">
+      <div class="creator-header">
+        <span class="creator-avatar" id="creator-avatar"></span>
+        <div>
+          <div class="creator-username" id="creator-username"></div>
+          <div class="creator-clan" id="creator-clan"></div>
+        </div>
+      </div>
+      <textarea class="post-input" id="post-text" placeholder="Что происходит?.. Выражайся." maxlength="500" oninput="updateCharCount()"></textarea>
+      <div class="char-counter" id="char-counter">0 / 500</div>
+
+      <div class="graffiti-preview-wrap" id="graffiti-preview-wrap">
+        <img id="graffiti-preview-img" src="" alt="граффити">
+        <button class="graffiti-clear" onclick="clearGraffiti()">✕ Удалить граффити</button>
+      </div>
+
+      <div class="creator-actions">
+        <button class="btn btn-graffiti" onclick="openCanvas()">🎨 Граффити</button>
+        <button class="btn btn-publish" onclick="publishPost()">Опубликовать ↗</button>
+      </div>
+    </div>
+
+    <!-- Feed -->
+    <div class="feed-label">Лента</div>
+    <div id="feed"></div>
+  </div>
+</div>
+
+<!-- ======================== CANVAS MODAL ======================== -->
+<div class="modal-overlay" id="canvas-modal">
+  <div class="canvas-modal">
+    <div class="modal-header">
+      <span class="modal-title">🎨 Граффити-Доска</span>
+      <button class="modal-close" onclick="closeCanvas()">✕</button>
+    </div>
+    <div class="canvas-toolbar">
+      <span class="tool-label">Цвет:</span>
+      <div id="color-swatches"></div>
+      <input type="color" id="custom-color" title="Свой цвет" style="width:26px;height:26px;border:none;background:none;cursor:pointer;padding:0;border-radius:50%;overflow:hidden;">
+      <div class="brush-size-wrap">
+        <span class="tool-label">Кисть:</span>
+        <input type="range" class="brush-range" id="brush-size" min="1" max="30" value="4">
+        <span id="brush-size-val" style="font-size:11px;color:var(--text-muted);min-width:20px;">4</span>
+      </div>
+      <button class="btn btn-canvas-clear" onclick="clearCanvas()">Стереть</button>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="drawing-canvas"></canvas>
+      <div class="canvas-hint" id="canvas-hint">Нарисуй что-нибудь...</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeCanvas()">Отмена</button>
+      <button class="btn btn-attach" onclick="attachGraffiti()">Прикрепить →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast-container"></div>
+
+<script>
+// ======================== CONSTANTS ========================
+const EMOJIS = [
+  '🐺','🦊','🐻','🐼','🦁','🐯','🦝','🐸',
+  '🐙','🦑','🦀','🐡','🦋','🐝','🌵','🍄',
+  '⚡','🔥','🌊','❄️','🌙','☀️','💀','👾',
+  '🤖','👽','👻','🎭','🎲','🎸','🎺','🥁',
+  '🚀','🛸','💣','🗡️','⚔️','🛡️','🧿','🔮',
+  '💎','🌀','🎯','🏴','⚓','🦠','🧬','🎃',
+];
+
+const COLORS = ['#000000','#ffffff','#ff3c00','#ffe600','#00ff88','#00aaff','#ff00aa','#aa00ff','#ff8800','#7fff00'];
+
+// ======================== STATE ========================
+let currentUser = null;
+let pendingGraffiti = null;
+let isDrawing = false;
+let lastX = 0, lastY = 0;
+let hasDrawn = false;
+let currentColor = '#000000';
+let currentBrushSize = 4;
+
+// ======================== STORAGE HELPERS ========================
+function getUsers() { return JSON.parse(localStorage.getItem('itd_users') || '[]'); }
+function saveUsers(u) { localStorage.setItem('itd_users', JSON.stringify(u)); }
+function getPosts() { return JSON.parse(localStorage.getItem('itd_posts') || '[]'); }
+function savePosts(p) { localStorage.setItem('itd_posts', JSON.stringify(p)); }
+function getSession() { return JSON.parse(localStorage.getItem('itd_session') || 'null'); }
+function saveSession(u) { localStorage.setItem('itd_session', JSON.stringify(u)); }
+function clearSession() { localStorage.removeItem('itd_session'); }
+
+// ======================== INIT ========================
+function init() {
+  buildEmojiGrid();
+  buildColorSwatches();
+  initCanvas();
+  const session = getSession();
+  if (session) {
+    currentUser = session;
+    showApp();
+  } else {
+    showAuth();
+  }
+}
+
+// ======================== AUTH ========================
+function showAuth() {
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('app-screen').style.display = 'none';
+}
+
+function showApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'block';
+  document.getElementById('header-avatar').textContent = currentUser.emoji;
+  document.getElementById('header-username').textContent = currentUser.username;
+  document.getElementById('creator-avatar').textContent = currentUser.emoji;
+  document.getElementById('creator-username').textContent = currentUser.username;
+  updateClanLabel();
+  renderFeed();
+  renderClans();
+}
+
+function updateClanLabel() {
+  const users = getUsers();
+  const clanSize = users.filter(u => u.emoji === currentUser.emoji).length;
+  document.getElementById('creator-clan').textContent = `Клан ${currentUser.emoji} · ${clanSize} чел.`;
+}
+
+function switchTab(tab) {
+  const tabs = document.querySelectorAll('.auth-tab');
+  tabs[0].classList.toggle('active', tab === 'login');
+  tabs[1].classList.toggle('active', tab === 'register');
+  document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+  clearAuthError();
+}
+
+function showAuthError(msg) {
+  const el = document.getElementById('auth-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function clearAuthError() {
+  document.getElementById('auth-error').style.display = 'none';
+}
+
+function handleLogin() {
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  if (!username || !password) { showAuthError('Заполни все поля.'); return; }
+  const users = getUsers();
+  const user = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
+  if (!user) { showAuthError('Неверный ник или пароль.'); return; }
+  currentUser = user;
+  saveSession(user);
+  clearAuthError();
+  showApp();
+  toast('Добро пожаловать, ' + user.emoji + ' ' + user.username + '!');
+}
+
+function handleRegister() {
+  const username = document.getElementById('reg-username').value.trim();
+  const password = document.getElementById('reg-password').value;
+  if (!username || !password) { showAuthError('Заполни все поля.'); return; }
+  if (username.length < 2) { showAuthError('Ник слишком короткий (минимум 2 символа).'); return; }
+  if (password.length < 4) { showAuthError('Пароль слишком короткий (минимум 4 символа).'); return; }
+  if (!selectedEmoji) { showAuthError('Выбери эмодзи-аватар для своего клана!'); return; }
+  const users = getUsers();
+  if (users.find(u => u.username.toLowerCase() === username.toLowerCase())) {
+    showAuthError('Этот ник уже занят. Придумай другой.');
+    return;
+  }
+  const newUser = { username, password, emoji: selectedEmoji, createdAt: Date.now() };
+  users.push(newUser);
+  saveUsers(users);
+  currentUser = newUser;
+  saveSession(newUser);
+  clearAuthError();
+  showApp();
+  toast('Аккаунт создан! Добро пожаловать в ИТД, ' + selectedEmoji);
+}
+
+function handleLogout() {
+  clearSession();
+  currentUser = null;
+  pendingGraffiti = null;
+  document.getElementById('post-text').value = '';
+  document.getElementById('char-counter').textContent = '0 / 500';
+  document.getElementById('graffiti-preview-wrap').style.display = 'none';
+  showAuth();
+}
+
+// ======================== EMOJI PICKER ========================
+let selectedEmoji = null;
+
+function buildEmojiGrid() {
+  const grid = document.getElementById('emoji-grid');
+  EMOJIS.forEach(em => {
+    const btn = document.createElement('button');
+    btn.className = 'emoji-opt';
+    btn.textContent = em;
+    btn.onclick = () => selectEmoji(em, btn);
+    grid.appendChild(btn);
+  });
+}
+
+function selectEmoji(em, btn) {
+  document.querySelectorAll('.emoji-opt').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedEmoji = em;
+  document.getElementById('emoji-selected-display').style.display = 'flex';
+  document.getElementById('selected-emoji-big').textContent = em;
+}
+
+// ======================== POST CREATION ========================
+function updateCharCount() {
+  const text = document.getElementById('post-text').value;
+  const counter = document.getElementById('char-counter');
+  const len = text.length;
+  counter.textContent = `${len} / 500`;
+  counter.className = 'char-counter' + (len > 480 ? ' over' : len > 380 ? ' warn' : '');
+}
+
+function publishPost() {
+  const text = document.getElementById('post-text').value.trim();
+  if (!text && !pendingGraffiti) { toast('Напиши что-нибудь или прикрепи граффити!'); return; }
+  const posts = getPosts();
+  const post = {
+    id: Date.now().toString(),
+    author: currentUser.username,
+    emoji: currentUser.emoji,
+    text,
+    graffiti: pendingGraffiti || null,
+    timestamp: Date.now(),
+    likes: [],
+    comments: []
+  };
+  posts.unshift(post);
+  savePosts(posts);
+  document.getElementById('post-text').value = '';
+  updateCharCount();
+  clearGraffiti();
+  renderFeed();
+  renderClans();
+  toast('Пост опубликован!');
+}
+
+function clearGraffiti() {
+  pendingGraffiti = null;
+  document.getElementById('graffiti-preview-wrap').style.display = 'none';
+  document.getElementById('graffiti-preview-img').src = '';
+}
+
+// ======================== FEED ========================
+function renderFeed() {
+  const feed = document.getElementById('feed');
+  const posts = getPosts();
+  if (posts.length === 0) {
+    feed.innerHTML = `<div class="empty-feed"><span class="big">👁</span><p>Лента пуста.<br>Будь первым — опубликуй что-нибудь.</p></div>`;
+    return;
+  }
+  feed.innerHTML = posts.map(post => buildPostHTML(post)).join('');
+}
+
+function buildPostHTML(post) {
+  const timeAgo = formatTime(post.timestamp);
+  const liked = post.likes.includes(currentUser?.username);
+  const commentsHTML = (post.comments || []).map(c => `
+    <div class="comment-item">
+      <span class="comment-avatar">${c.emoji}</span>
+      <div class="comment-content">
+        <div class="comment-author">${esc(c.author)}</div>
+        <div class="comment-text">${esc(c.text)}</div>
+        <div class="comment-time">${formatTime(c.timestamp)}</div>
+      </div>
+    </div>
+  `).join('');
+
+  const users = getUsers();
+  const clanSize = users.filter(u => u.emoji === post.emoji).length;
+  const clanBadge = clanSize > 1 ? `<span class="post-clan-badge">Клан ${post.emoji} ×${clanSize}</span>` : '';
+
+  return `
+    <div class="post-card" id="post-${post.id}">
+      <div class="post-header">
+        <span class="post-avatar">${post.emoji}</span>
+        <div class="post-meta">
+          <div class="post-author">${esc(post.author)}</div>
+          <div class="post-time">${timeAgo}</div>
+        </div>
+        ${clanBadge}
+      </div>
+      ${post.text ? `<div class="post-body"><div class="post-text">${esc(post.text)}</div></div>` : ''}
+      ${post.graffiti ? `<div class="post-body" style="padding-top:0;"><img class="post-graffiti" src="${post.graffiti}" alt="граффити"></div>` : ''}
+      <div class="post-footer">
+        <button class="btn-like ${liked ? 'liked' : ''}" onclick="toggleLike('${post.id}')">
+          <span class="like-icon">${liked ? '❤️' : '🤍'}</span>
+          <span>${post.likes.length}</span>
+          <span>${post.likes.length === 1 ? 'лайк' : post.likes.length > 4 ? 'лайков' : 'лайка'}</span>
+        </button>
+        <button class="btn-comment-toggle" onclick="toggleComments('${post.id}')">
+          💬 ${post.comments?.length || 0} коммент.
+        </button>
+      </div>
+      <div class="comments-section" id="comments-${post.id}">
+        <div id="comments-list-${post.id}">${commentsHTML}</div>
+        <div class="comment-input-row">
+          <span class="comment-avatar-small">${currentUser?.emoji || '👤'}</span>
+          <div class="comment-input-wrap">
+            <textarea class="comment-input" id="comment-input-${post.id}" placeholder="Напиши комментарий..." rows="1" oninput="autoResize(this)"></textarea>
+            <button class="btn btn-send-comment" onclick="addComment('${post.id}')">Отправить</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function toggleLike(postId) {
+  if (!currentUser) return;
+  const posts = getPosts();
+  const post = posts.find(p => p.id === postId);
+  if (!post) return;
+  const idx = post.likes.indexOf(currentUser.username);
+  if (idx > -1) post.likes.splice(idx, 1);
+  else post.likes.push(currentUser.username);
+  savePosts(posts);
+  renderFeed();
+}
+
+function toggleComments(postId) {
+  const section = document.getElementById(`comments-${postId}`);
+  section.classList.toggle('open');
+  if (section.classList.contains('open')) {
+    const input = document.getElementById(`comment-input-${postId}`);
+    if (input) setTimeout(() => input.focus(), 100);
+  }
+}
+
+function addComment(postId) {
+  const input = document.getElementById(`comment-input-${postId}`);
+  const text = input?.value.trim();
+  if (!text) return;
+  const posts = getPosts();
+  const post = posts.find(p => p.id === postId);
+  if (!post) return;
+  if (!post.comments) post.comments = [];
+  post.comments.push({
+    id: Date.now().toString(),
+    author: currentUser.username,
+    emoji: currentUser.emoji,
+    text,
+    timestamp: Date.now()
+  });
+  savePosts(posts);
+  const commentsOpen = document.getElementById(`comments-${postId}`)?.classList.contains('open');
+  renderFeed();
+  if (commentsOpen) {
+    const section = document.getElementById(`comments-${postId}`);
+    if (section) section.classList.add('open');
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+// ======================== CLANS ========================
+function renderClans() {
+  const users = getUsers();
+  if (users.length === 0) { document.getElementById('clans-block').style.display = 'none'; return; }
+
+  const clanMap = {};
+  users.forEach(u => {
+    if (!clanMap[u.emoji]) clanMap[u.emoji] = [];
+    clanMap[u.emoji].push(u.username);
+  });
+
+  const sorted = Object.entries(clanMap).sort((a, b) => b[1].length - a[1].length).slice(0, 6);
+  if (sorted.length === 0) { document.getElementById('clans-block').style.display = 'none'; return; }
+
+  document.getElementById('clans-block').style.display = 'block';
+  document.getElementById('clans-list').innerHTML = sorted.map(([emoji, members]) => `
+    <div class="clan-row">
+      <span class="clan-emoji">${emoji}</span>
+      <span class="clan-members">${members.slice(0,3).join(', ')}${members.length > 3 ? ` +${members.length-3}` : ''}</span>
+      <span class="clan-count">${members.length}</span>
+    </div>
+  `).join('');
+}
+
+// ======================== CANVAS ========================
+let canvas, ctx;
+
+function initCanvas() {
+  canvas = document.getElementById('drawing-canvas');
+  ctx = canvas.getContext('2d');
+  resizeCanvas();
+
+  canvas.addEventListener('mousedown', startDraw);
+  canvas.addEventListener('mousemove', draw);
+  canvas.addEventListener('mouseup', stopDraw);
+  canvas.addEventListener('mouseleave', stopDraw);
+
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); startDraw(e.touches[0]); }, { passive: false });
+  canvas.addEventListener('touchmove', e => { e.preventDefault(); draw(e.touches[0]); }, { passive: false });
+  canvas.addEventListener('touchend', stopDraw);
+
+  document.getElementById('brush-size').addEventListener('input', function() {
+    currentBrushSize = parseInt(this.value);
+    document.getElementById('brush-size-val').textContent = currentBrushSize;
+  });
+
+  document.getElementById('custom-color').addEventListener('input', function() {
+    currentColor = this.value;
+    document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+  });
+}
+
+function resizeCanvas() {
+  const wrap = canvas.parentElement;
+  const w = wrap.clientWidth;
+  const h = Math.min(w * 0.55, 340);
+  canvas.width = w;
+  canvas.height = h;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+}
+
+function buildColorSwatches() {
+  const wrap = document.getElementById('color-swatches');
+  COLORS.forEach((col, i) => {
+    const sw = document.createElement('button');
+    sw.className = 'color-swatch' + (i === 0 ? ' active' : '');
+    sw.style.background = col;
+    sw.style.border = col === '#ffffff' ? '2px solid #444' : '2px solid transparent';
+    sw.onclick = () => {
+      currentColor = col;
+      document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+      sw.classList.add('active');
+    };
+    wrap.appendChild(sw);
+  });
+}
+
+function getPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  return {
+    x: (e.clientX - rect.left) * scaleX,
+    y: (e.clientY - rect.top) * scaleY
+  };
+}
+
+function startDraw(e) {
+  isDrawing = true;
+  const pos = getPos(e);
+  lastX = pos.x;
+  lastY = pos.y;
+  // Draw a dot
+  ctx.beginPath();
+  ctx.arc(lastX, lastY, currentBrushSize / 2, 0, Math.PI * 2);
+  ctx.fillStyle = currentColor;
+  ctx.fill();
+  if (!hasDrawn) {
+    hasDrawn = true;
+    document.getElementById('canvas-hint').style.opacity = '0';
+  }
+}
+
+function draw(e) {
+  if (!isDrawing) return;
+  const pos = getPos(e);
+  ctx.beginPath();
+  ctx.moveTo(lastX, lastY);
+  ctx.lineTo(pos.x, pos.y);
+  ctx.strokeStyle = currentColor;
+  ctx.lineWidth = currentBrushSize;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+  lastX = pos.x;
+  lastY = pos.y;
+}
+
+function stopDraw() { isDrawing = false; }
+
+function clearCanvas() {
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  hasDrawn = false;
+  document.getElementById('canvas-hint').style.opacity = '1';
+}
+
+function openCanvas() {
+  document.getElementById('canvas-modal').classList.add('open');
+  setTimeout(resizeCanvas, 50);
+}
+
+function closeCanvas() {
+  document.getElementById('canvas-modal').classList.remove('open');
+}
+
+function attachGraffiti() {
+  if (!hasDrawn) { toast('Нарисуй что-нибудь сначала!'); return; }
+  pendingGraffiti = canvas.toDataURL('image/png');
+  document.getElementById('graffiti-preview-img').src = pendingGraffiti;
+  document.getElementById('graffiti-preview-wrap').style.display = 'block';
+  clearCanvas();
+  closeCanvas();
+  toast('Граффити прикреплено к посту!');
+}
+
+// ======================== UTILS ========================
+function formatTime(ts) {
+  const diff = Date.now() - ts;
+  if (diff < 60000) return 'только что';
+  if (diff < 3600000) return Math.floor(diff / 60000) + ' мин. назад';
+  if (diff < 86400000) return Math.floor(diff / 3600000) + ' ч. назад';
+  if (diff < 604800000) return Math.floor(diff / 86400000) + ' дн. назад';
+  return new Date(ts).toLocaleDateString('ru-RU');
+}
+
+function esc(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function toast(msg) {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 0.3s';
+    setTimeout(() => el.remove(), 300);
+  }, 3000);
+}
+
+// Close modal on overlay click
+document.getElementById('canvas-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeCanvas();
+});
+
+// Enter to submit login/register
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    if (document.getElementById('login-form').style.display !== 'none' &&
+        document.getElementById('auth-screen').style.display !== 'none') {
+      handleLogin();
+    }
+  }
+});
+
+// ======================== BOOT ========================
+init();
+</script>
+</body>
+</html>
